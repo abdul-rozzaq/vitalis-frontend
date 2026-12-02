@@ -111,7 +111,7 @@ export default function AppointmentsPage() {
   };
 
   const patients = useMemo(() => toPatientOptions(patientsData), [patientsData]);
-  const assignments = useMemo(() => toAssignmentOptions(assignmentsData), [assignmentsData]);
+  const assignments = useMemo(() => toAssignmentOptions(assignmentsData.filter(a => a.user.role === "DOCTOR")), [assignmentsData]);
 
   const columns = useMemo<ColumnDef<Appointment>[]>(
     () => [

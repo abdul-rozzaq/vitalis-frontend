@@ -19,6 +19,9 @@ export function StaffingBadge({ staffing, size = "sm" }: { staffing: Staffing; s
       <span className={`inline-flex items-center gap-1 rounded-full border font-medium ${pad} ${nurseOk ? okCls : lowCls}`} title="Hamshiralar">
         <Users className="w-3.5 h-3.5" /> {staffing.assignedNurses}/{staffing.requiredNurses}
       </span>
+      {!!staffing.requiredSanitars && <span className={pad} title="Sanitarkalar">
+        Sanitarka {staffing.assignedSanitars ?? 0}/{staffing.requiredSanitars}
+      </span>}
     </div>
   );
 }

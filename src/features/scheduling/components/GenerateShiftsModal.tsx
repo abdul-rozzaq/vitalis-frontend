@@ -181,7 +181,7 @@ export const GenerateShiftsModal: React.FC<GenerateShiftsModalProps> = ({ isOpen
                   <span className="text-sm font-medium text-text flex-1">{t.name}</span>
                   <span className="text-xs text-text-muted">{fmtTemplateRange(t)}</span>
                   <span className="text-xs text-text-secondary">
-                    {t.requiredDoctors} shifokor · {t.requiredNurses} hamshira
+                    {t.staffRole ? ({ DOCTOR: "Shifokor", HAMSHIRA: "Hamshira", SANITARKA: "Sanitarka" })[t.staffRole] : `${t.requiredDoctors} shifokor · ${t.requiredNurses} hamshira`}
                   </span>
                 </label>
               ))}

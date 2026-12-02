@@ -9,7 +9,7 @@ import { Appointment } from "@/features/appointments/types";
 import { CASE_STATUS_STYLES } from "@/features/appointments/utils";
 import { AddCaseStepForm } from "@/features/patients/components/add-case-step-form";
 import { AssignmentSource } from "@/features/patients/types";
-import { resolveFileUrl, toAssignmentOptions } from "@/features/patients/utils";
+import { resolveFileUrl, toDoctorAssignmentOptions } from "@/features/patients/utils";
 import { api } from "@/shared/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRightCircle, Building2, Calendar, CheckCircle2, Edit, FileText, FlaskConical, Loader2, LogOut, Printer, Scissors, Stethoscope, Upload } from "lucide-react";
@@ -49,7 +49,7 @@ export default function AppointmentDetailPage() {
 
   const assignmentsData = useMemo(() => (Array.isArray(assignmentsDataRaw) ? (assignmentsDataRaw as AssignmentSource[]) : []), [assignmentsDataRaw]);
 
-  const assignmentOptions = useMemo(() => toAssignmentOptions(assignmentsData), [assignmentsData]);
+  const assignmentOptions = useMemo(() => toDoctorAssignmentOptions(assignmentsData), [assignmentsData]);
 
   const invalidateAppointmentData = async (patientId?: string) => {
     await Promise.all([

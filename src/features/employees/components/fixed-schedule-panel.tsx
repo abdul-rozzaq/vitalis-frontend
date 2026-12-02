@@ -76,13 +76,14 @@ function FixedScheduleFormBody({ userId, schedule }: { userId: string; schedule:
 
   const departmentOptions: ComboboxOption[] = departments.map((d) => ({ value: d.id, label: d.name }));
 
+  const [hours, setHours] = useState(schedule?.hours ?? []);
   const toggleDay = (day: number) => {
     setDaysOfWeek((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort()));
   };
 
   const handleSave = () => {
     if (!departmentId || !startTime || !endTime) return;
-    save({ departmentId, startTime, endTime, daysOfWeek });
+    save({ departmentId, startTime, endTime, daysOfWeek, hours: hours.filter(h => !daysOfWeek.length || daysOfWeek.includes(h.day)) });
   };
 
   const handleRemove = () => {
@@ -168,10 +169,22 @@ function FixedScheduleFormBody({ userId, schedule }: { userId: string; schedule:
         </div>
       </div>
 
+      {WEEKDAY_LABELS.map((label, i) => {
+        const day = i + 1;
+        if (daysOfWeek.length && !daysOfWeek.includes(day)) return null;
+        const row = hours.find(h => h.day === day);
+        return <div key={day} className="flex items-center gap-3 text-sm">
+          <label><input type="checkbox" checked={!!row} onChange={e => setHours(e.target.checked
+            ? [...hours, { day, startTime, endTime }] : hours.filter(h => h.day !== day))} /> {label} uchun alohida vaqt</label>
+          {row && (["startTime", "endTime"] as const).map(key => <input key={key} type="time"
+            aria-label={label + (key === "startTime" ? " boshlanish" : " tugash")} value={row[key]}
+            onChange={e => setHours(hours.map(h => h.day === day ? { ...h, [key]: e.target.value } : h))} />)}
+        </div>;
+      })}
       <div className="flex justify-end pt-1 border-t border-border">
         <button
           onClick={handleSave}
-          disabled={isSaving || !departmentId}
+          disabled={isSaving || !departmentId || hours.some(h => !h.startTime || !h.endTime)}
           className="mt-3 bg-primary hover:bg-primary-700 disabled:opacity-50 text-white px-5 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer"
         >
           {isSaving ? "Saqlanmoqda..." : schedule ? "Yangilash" : "Saqlash"}
