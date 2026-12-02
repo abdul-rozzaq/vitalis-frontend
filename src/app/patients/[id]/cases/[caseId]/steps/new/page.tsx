@@ -5,7 +5,7 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { type DiagnosticsCenter, type DiagnosticService } from "@/features/diagnostics/types";
 import { type Laboratory } from "@/features/lab/types";
 import { type AssignmentSource, type CaseStepType } from "@/features/patients/types";
-import { toAssignmentOptions } from "@/features/patients/utils";
+import { toDoctorAssignmentOptions } from "@/features/patients/utils";
 import { api } from "@/shared/lib/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -86,7 +86,7 @@ export default function AddCaseStepPage() {
     () => (Array.isArray(assignmentsDataRaw) ? (assignmentsDataRaw as AssignmentSource[]) : []),
     [assignmentsDataRaw]
   );
-  const assignmentOptions = useMemo(() => toAssignmentOptions(assignmentsData), [assignmentsData]);
+  const assignmentOptions = useMemo(() => toDoctorAssignmentOptions(assignmentsData), [assignmentsData]);
 
   const { data: labDepts = [] } = useQuery<Laboratory[]>({
     queryKey: ["laboratories"],

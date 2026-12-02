@@ -178,6 +178,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ onEditClick, onA
                 {shift.staffing.assignedNurses}/{shift.staffing.requiredNurses}
               </p>
             </div>
+            {!!shift.staffing.requiredSanitars && (
+              <div className="bg-surface-secondary p-2 rounded-md border border-border-light text-center">
+                <p className="text-xs text-text-muted">Sanitarka</p>
+                <p className="font-semibold">{shift.staffing.assignedSanitars ?? 0}/{shift.staffing.requiredSanitars}</p>
+              </div>
+            )}
           </div>
         </div>
 

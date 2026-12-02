@@ -32,7 +32,9 @@ export interface ShiftStaffMember {
 export interface Staffing {
   requiredDoctors: number;
   assignedDoctors: number;
+  requiredSanitars?: number;
   requiredNurses: number;
+  assignedSanitars?: number;
   assignedNurses: number;
 }
 
@@ -82,6 +84,7 @@ export interface Shift {
   startAt: string;
   endAt: string;
   requiredDoctors: number;
+  requiredSanitars?: number;
   requiredNurses: number;
   note: string | null;
   status: ShiftStatus;
@@ -121,6 +124,7 @@ export interface CreateShiftPayload {
   startAt: string;
   endAt: string;
   requiredDoctors: number;
+  requiredSanitars?: number;
   requiredNurses: number;
   note?: string;
   staff?: { userId: string; role: ShiftStaffRole }[];
@@ -147,7 +151,10 @@ export interface ShiftsQuery {
 
 // ─── Shablonlar ──────────────────────────────────────────────────────────────
 
+export type TemplateRole = "DOCTOR" | "HAMSHIRA" | "SANITARKA";
+
 export interface ShiftTemplate {
+  staffRole?: TemplateRole | null;
   id: string;
   departmentId: string;
   name: string;
@@ -155,6 +162,7 @@ export interface ShiftTemplate {
   startTime: string;
   endTime: string;
   requiredDoctors: number;
+  requiredSanitars?: number;
   requiredNurses: number;
   /** [1=Dushanba .. 7=Yakshanba]. Bo'sh = har kuni. */
   daysOfWeek: number[];
@@ -165,6 +173,7 @@ export interface ShiftTemplate {
 }
 
 export interface CreateTemplatePayload {
+  staffRole?: TemplateRole;
   departmentId: string;
   name: string;
   startTime: string;
@@ -194,6 +203,7 @@ export interface PlannedShift {
   startAt: string;
   endAt: string;
   requiredDoctors: number;
+  requiredSanitars?: number;
   requiredNurses: number;
 }
 
@@ -220,7 +230,10 @@ export interface BulkAssignResult {
 
 // ─── Aniq ish vaqtli xodimlar (Fixed schedules) ───────────────────────────────
 
+export interface DayHours { day: number; startTime: string; endTime: string }
+
 export interface FixedWorkSchedule {
+  hours?: DayHours[];
   id: string;
   userId: string;
   departmentId: string;
@@ -234,6 +247,7 @@ export interface FixedWorkSchedule {
 }
 
 export interface UpsertFixedSchedulePayload {
+  hours?: DayHours[];
   departmentId: string;
   startTime: string;
   endTime: string;
@@ -353,7 +367,7 @@ export function departmentColor(departmentId: string): string {
 
 /** true — biror kvota to'liq emas (yetishmovchilik bor). */
 export function isUnderstaffed(s: Staffing): boolean {
-  return s.assignedDoctors < s.requiredDoctors || s.assignedNurses < s.requiredNurses;
+  return (s.assignedSanitars ?? 0) < (s.requiredSanitars ?? 0) || s.assignedDoctors < s.requiredDoctors || s.assignedNurses < s.requiredNurses;
 }
 
 // ─── Davomat helperlari ──────────────────────────────────────────────────────

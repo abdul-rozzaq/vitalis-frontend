@@ -43,8 +43,8 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({
   const handleMouseEnter = () => setHoveredItemId(id);
   const handleMouseLeave = () => setHoveredItemId(null);
 
-  const assigned = staffing.assignedDoctors + staffing.assignedNurses;
-  const required = staffing.requiredDoctors + staffing.requiredNurses;
+  const assigned = staffing.assignedDoctors + staffing.assignedNurses + (staffing.assignedSanitars ?? 0);
+  const required = staffing.requiredDoctors + staffing.requiredNurses + (staffing.requiredSanitars ?? 0);
   const isUnderstaffed = assigned < required;
 
   /*
@@ -202,6 +202,9 @@ export const ShiftCard: React.FC<ShiftCardProps> = ({
         >
           Hamshira {staffing.assignedNurses}/{staffing.requiredNurses}
         </span>
+        {!!staffing.requiredSanitars && (
+          <span>Sanitarka {staffing.assignedSanitars ?? 0}/{staffing.requiredSanitars}</span>
+        )}
       </div>
 
       {/* HAQIQAT — faqat davomat ma'lumoti bo'lganda */}

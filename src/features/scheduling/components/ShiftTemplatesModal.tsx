@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from '@/components/design-system/Modal';
-import { fmtDaysOfWeek, fmtTemplateRange, ShiftTemplate, WEEKDAY_LABELS } from '@/shared/lib/shifts-api';
+import { fmtDaysOfWeek, fmtTemplateRange, ShiftTemplate, TemplateRole, WEEKDAY_LABELS } from '@/shared/lib/shifts-api';
 import { Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -12,7 +12,10 @@ interface ShiftTemplatesModalProps {
   onClose: () => void;
 }
 
+const roles = { DOCTOR: "Shifokor", HAMSHIRA: "Hamshira", SANITARKA: "Sanitarka" };
+
 interface FormState {
+  staffRole?: TemplateRole;
   name: string;
   startTime: string;
   endTime: string;
@@ -22,6 +25,7 @@ interface FormState {
 }
 
 const EMPTY_FORM: FormState = {
+  staffRole: 'DOCTOR',
   name: '',
   startTime: '08:00',
   endTime: '16:00',
@@ -54,6 +58,7 @@ export const ShiftTemplatesModal: React.FC<ShiftTemplatesModalProps> = ({ isOpen
   const startEdit = (t: ShiftTemplate) => {
     setEditingId(t.id);
     setForm({
+      staffRole: t.staffRole ?? undefined,
       name: t.name,
       startTime: t.startTime,
       endTime: t.endTime,
@@ -72,10 +77,7 @@ export const ShiftTemplatesModal: React.FC<ShiftTemplatesModalProps> = ({ isOpen
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.startTime === form.endTime) {
-      toast.error("Boshlanish va tugash vaqti bir xil bo'lmasligi kerak");
-      return;
-    }
+
 
     const onSuccess = () => {
       toast.success(editingId ? 'Shablon yangilandi' : "Shablon qo'shildi");
@@ -141,7 +143,7 @@ export const ShiftTemplatesModal: React.FC<ShiftTemplatesModalProps> = ({ isOpen
                   </p>
                 </div>
                 <span className="text-xs text-text-secondary whitespace-nowrap">
-                  {t.requiredDoctors} shifokor · {t.requiredNurses} hamshira
+                  {t.staffRole ? roles[t.staffRole] : `${t.requiredDoctors} shifokor · ${t.requiredNurses} hamshira`}
                 </span>
                 <button
                   type="button"
@@ -225,28 +227,13 @@ export const ShiftTemplatesModal: React.FC<ShiftTemplatesModalProps> = ({ isOpen
                   {form.endTime <= form.startTime ? 'Ertasi kunga o‘tadi (+1)' : 'Bir kun ichida'}
                 </p>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Shifokorlar</label>
-                <input
-                  type="number"
-                  min={0}
-                  max={50}
-                  className="w-full border border-border rounded-md px-3 py-2 bg-surface text-sm text-text focus:outline-none focus:border-primary"
-                  value={form.requiredDoctors}
-                  onChange={(e) => setForm({ ...form, requiredDoctors: parseInt(e.target.value, 10) || 0 })}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-text-muted mb-1">Hamshiralar</label>
-                <input
-                  type="number"
-                  min={0}
-                  max={50}
-                  className="w-full border border-border rounded-md px-3 py-2 bg-surface text-sm text-text focus:outline-none focus:border-primary"
-                  value={form.requiredNurses}
-                  onChange={(e) => setForm({ ...form, requiredNurses: parseInt(e.target.value, 10) || 0 })}
-                />
-              </div>
+              <label className="text-xs font-medium text-text-muted">Lavozim
+                <select className="block border rounded-md p-2" value={form.staffRole ?? ""}
+                  onChange={(e) => setForm({ ...form, staffRole: e.target.value as TemplateRole })}>
+                  {!form.staffRole && <option value="">Aralash shablon</option>}
+                  {Object.entries(roles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
             </div>
 
             <div>

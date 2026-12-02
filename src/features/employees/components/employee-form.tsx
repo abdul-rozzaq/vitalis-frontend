@@ -32,6 +32,7 @@ const ROLE_OPTIONS = [
   { value: "DOCTOR", label: "Doctor" },
   { value: "HAMSHIRA", label: "Hamshira" },
   { value: "LABARANT", label: "Labarant" },
+  { value: "SANITARKA", label: "Sanitarka" },
   { value: "TEXNIK_HODIM", label: "Texnik Hodim" },
   { value: "DIREKTOR", label: "Direktor" },
   { value: "HISOBCHI", label: "Hisobchi" },

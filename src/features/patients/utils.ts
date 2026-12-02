@@ -1,5 +1,6 @@
 import { ArrowRightCircle, CheckCircle2, ClipboardCheck, Clock, FlaskConical, LogOut, Scissors, Stethoscope, XCircle } from "lucide-react";
-import type { CaseStepStatus, CaseStepType } from "./types";
+import { toAssignmentOptions } from "@/shared/lib/helpers";
+import type { AssignmentSource, CaseStepStatus, CaseStepType } from "./types";
 
 export const PAYMENT_STATUS_STYLES = {
   PAID: {
@@ -36,7 +37,11 @@ export function resolveFileUrl(url: string) {
   return url.startsWith("/") ? url : `/${url}`;
 }
 
-export { toAssignmentOptions } from "@/shared/lib/helpers";
+export { toAssignmentOptions };
+
+export function toDoctorAssignmentOptions(assignments: AssignmentSource[]) {
+  return toAssignmentOptions(assignments.filter(({ user }) => user.role === "DOCTOR"));
+}
 
 export const STEP_ICONS: Record<CaseStepType, React.ElementType> = {
   CHECKIN: ClipboardCheck,

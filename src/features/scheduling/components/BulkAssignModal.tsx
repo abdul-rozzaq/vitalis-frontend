@@ -351,8 +351,8 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({ isOpen, onClos
                         );
                       }
 
-                      const assigned = shift.staffing.assignedDoctors + shift.staffing.assignedNurses;
-                      const required = shift.staffing.requiredDoctors + shift.staffing.requiredNurses;
+                      const assigned = shift.staffing.assignedDoctors + shift.staffing.assignedNurses + (shift.staffing.assignedSanitars ?? 0);
+                      const required = shift.staffing.requiredDoctors + shift.staffing.requiredNurses + (shift.staffing.requiredSanitars ?? 0);
                       const isSel = selected.has(shift.id);
                       const selectable = isSelectable(shift);
                       const short = isUnderstaffed(shift.staffing);

@@ -70,6 +70,7 @@ export const ShiftCrudModal: React.FC<ShiftCrudModalProps> = ({ isOpen, onClose,
     endDate: '',
     endTime: '',
     requiredDoctors: 1,
+    requiredSanitars: 0,
     requiredNurses: 1,
     note: '',
   });
@@ -91,6 +92,7 @@ export const ShiftCrudModal: React.FC<ShiftCrudModalProps> = ({ isOpen, onClose,
         endTime: format(end, 'HH:mm'),
         // Flat maydonlar manba hisoblanadi; `staffing` faqat hisoblangan ko'rsatkich.
         requiredDoctors: shiftToEdit.requiredDoctors,
+        requiredSanitars: shiftToEdit.requiredSanitars ?? 0,
         requiredNurses: shiftToEdit.requiredNurses,
         note: shiftToEdit.note ?? '',
       });
@@ -103,6 +105,7 @@ export const ShiftCrudModal: React.FC<ShiftCrudModalProps> = ({ isOpen, onClose,
         endDate: format(today, 'yyyy-MM-dd'),
         endTime: '16:00',
         requiredDoctors: 1,
+        requiredSanitars: 0,
         requiredNurses: 1,
         note: '',
       });
@@ -120,8 +123,9 @@ export const ShiftCrudModal: React.FC<ShiftCrudModalProps> = ({ isOpen, onClose,
       startTime: t.startTime,
       endDate: format(endDate, 'yyyy-MM-dd'),
       endTime: t.endTime,
-      requiredDoctors: t.requiredDoctors,
-      requiredNurses: t.requiredNurses,
+      requiredDoctors: t.staffRole ? Number(t.staffRole === "DOCTOR") : t.requiredDoctors,
+      requiredSanitars: Number(t.staffRole === "SANITARKA"),
+      requiredNurses: t.staffRole ? Number(t.staffRole === "HAMSHIRA") : t.requiredNurses,
     }));
   };
 
@@ -140,6 +144,7 @@ export const ShiftCrudModal: React.FC<ShiftCrudModalProps> = ({ isOpen, onClose,
       startAt: startAt.toISOString(),
       endAt: endAt.toISOString(),
       requiredDoctors: Number(formData.requiredDoctors),
+      requiredSanitars: formData.requiredSanitars,
       requiredNurses: Number(formData.requiredNurses),
       note: formData.note || undefined,
     };
@@ -260,6 +265,16 @@ export const ShiftCrudModal: React.FC<ShiftCrudModalProps> = ({ isOpen, onClose,
               className="w-full border border-border rounded-md px-3 py-2 bg-surface text-sm text-text focus:outline-none focus:border-primary"
               value={formData.requiredNurses}
               onChange={(e) => setFormData({ ...formData, requiredNurses: parseInt(e.target.value, 10) || 0 })}
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-text-muted mb-1">Kerakli sanitarkalar</label>
+            <input
+              type="number"
+              min="0"
+              className="w-full border border-border rounded-md px-3 py-2 bg-surface text-sm text-text focus:outline-none focus:border-primary"
+              value={formData.requiredSanitars}
+              onChange={(e) => setFormData({ ...formData, requiredSanitars: parseInt(e.target.value, 10) || 0 })}
             />
           </div>
         </div>

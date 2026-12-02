@@ -1,4 +1,4 @@
-export type UserRole = "ADMIN" | "KASSIR" | "DOCTOR" | "HAMSHIRA" | "LABARANT" | "DIAGNOST" | "TEXNIK_HODIM" | "DIREKTOR" | "HISOBCHI";
+export type UserRole = "ADMIN" | "KASSIR" | "DOCTOR" | "HAMSHIRA" | "LABARANT" | "DIAGNOST" | "SANITARKA" | "TEXNIK_HODIM" | "DIREKTOR" | "HISOBCHI";
 
 /** SMENA = navbat bo'yicha ishlaydi. FIXED = aniq kunlik ish vaqti bor (registrator, kassir kabi). */
 export type WorkType = "SMENA" | "FIXED";

@@ -9,7 +9,7 @@ import { LabStepFields } from "@/features/lab/components/LabStepFields";
 import { useLabStepState } from "@/features/lab/hooks/useLabStepState";
 import type { Laboratory } from "@/features/lab/types";
 import type { AssignmentSource, CaseStepType } from "@/features/patients/types";
-import { toAssignmentOptions } from "@/features/patients/utils";
+import { toDoctorAssignmentOptions } from "@/features/patients/utils";
 import { api } from "@/shared/lib/api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -72,7 +72,7 @@ export function AddCaseStepForm({
     () => (Array.isArray(assignmentsDataRaw) ? (assignmentsDataRaw as AssignmentSource[]) : []),
     [assignmentsDataRaw]
   );
-  const assignmentOptions = useMemo(() => toAssignmentOptions(assignmentsData), [assignmentsData]);
+  const assignmentOptions = useMemo(() => toDoctorAssignmentOptions(assignmentsData), [assignmentsData]);
 
   // Auto-fill amount for CONSULTATION
   useEffect(() => {
