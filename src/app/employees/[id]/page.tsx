@@ -6,6 +6,7 @@ import formatPhone from "@/components/ui/format-phone";
 import { AttendanceTable } from "@/features/attendance/components/attendance-table";
 import { attendanceApi, AttendanceRecord } from "@/features/attendance/lib/attendance-api";
 import { Assignment, Schedule } from "@/features/assignments/types";
+import { MonthlyShiftPanel } from "@/features/employees/components/monthly-shift-panel";
 import { FixedSchedulePanel } from "@/features/employees/components/fixed-schedule-panel";
 import { api } from "@/shared/lib/api";
 import { ROLE_STYLES } from "@/shared/lib/status-styles";
@@ -239,6 +240,12 @@ export default function EmployeeDetailPage() {
           {/* ── RIGHT PANEL ── */}
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="flex-1 min-w-0 space-y-4">
             {employee.workType === "FIXED" && <FixedSchedulePanel userId={employee.id} />}
+
+            {employee.workType !== "FIXED" && (
+              <Can roles={["ADMIN", "DIREKTOR"]}>
+                <MonthlyShiftPanel employee={employee} />
+              </Can>
+            )}
 
             {/* Assignments */}
             <div className="bg-surface border border-border rounded-xl p-5">
