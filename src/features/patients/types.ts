@@ -48,6 +48,7 @@ export interface CaseStep {
   id: string;
   caseId: string;
   type: CaseStepType;
+  paymentStatus?: "PAID" | "UNPAID" | null;
   status: CaseStepStatus;
   note?: string | null;
   createdAt: string;
@@ -81,7 +82,7 @@ export type SheetMode = "checkin" | "visit" | "edit" | "editAppointment" | null;
 
 export interface AssignmentSource {
   id: string;
-  user: { first_name: string; last_name: string; role: string };
+  user: { id?: string; first_name: string; last_name: string; role: string };
   department: { name: string; price: number };
   room?: { name: string } | null;
 }

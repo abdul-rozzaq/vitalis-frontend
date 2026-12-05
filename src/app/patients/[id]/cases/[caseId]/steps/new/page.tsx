@@ -7,6 +7,7 @@ import { type Laboratory } from "@/features/lab/types";
 import { type AssignmentSource, type CaseStepType } from "@/features/patients/types";
 import { toDoctorAssignmentOptions } from "@/features/patients/utils";
 import { api } from "@/shared/lib/api";
+import { useAuth } from "@/shared/hooks/use-auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -61,6 +62,8 @@ export default function AddCaseStepPage() {
   const { id: patientId, caseId } = useParams<{ id: string; caseId: string }>();
   const router = useRouter();
   const t = useTranslations();
+  const { user } = useAuth();
+  const isDoctor = user?.role?.toUpperCase() === "DOCTOR";
 
   // ─── Form state ──────────────────────────────────────────────────────────
   const [stepType, setStepType] = useState<AvailableStepType | "">("");
@@ -87,6 +90,11 @@ export default function AddCaseStepPage() {
     [assignmentsDataRaw]
   );
   const assignmentOptions = useMemo(() => toDoctorAssignmentOptions(assignmentsData), [assignmentsData]);
+  const ownAssignment = useMemo(() => assignmentsData.find((assignment) => assignment.user?.id === user?.id), [assignmentsData, user?.id]);
+
+  useEffect(() => {
+    if (isDoctor && ownAssignment) setStepAssignmentId(ownAssignment.id);
+  }, [isDoctor, ownAssignment]);
 
   const { data: labDepts = [] } = useQuery<Laboratory[]>({
     queryKey: ["laboratories"],
@@ -241,7 +249,7 @@ export default function AddCaseStepPage() {
           {/* CONSULTATION */}
           {stepType === "CONSULTATION" && (
             <>
-              <div className="space-y-1.5">
+          {!isDoctor && <div className="space-y-1.5">
                 <label className="text-sm font-medium text-text">{t("forms.doctor")}</label>
                 <select value={stepAssignmentId} onChange={(e) => setStepAssignmentId(e.target.value)} className={inputCls}>
                   <option value="">{t("forms.select")}</option>
@@ -249,7 +257,7 @@ export default function AddCaseStepPage() {
                     <option key={opt.id} value={opt.id}>{opt.label}</option>
                   ))}
                 </select>
-              </div>
+              </div>}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium text-text">{t("forms.dateTime")}</label>
@@ -355,7 +363,7 @@ export default function AddCaseStepPage() {
           )}
 
           {/* REFERRAL */}
-          {stepType === "REFERRAL" && (
+          {stepType === "REFERRAL" && !isDoctor && (
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-text">
                 {t("forms.doctor")}
