@@ -93,6 +93,8 @@ export function CaseStepRow({ step, patientId }: { step: CaseStep; patientId?: s
           <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${STEP_STATUS_COLOR[step.status]}`}>{t(`cases.stepStatus.${step.status}`)}</span>
         </div>
 
+        {step.paymentStatus && <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${step.paymentStatus === "PAID" ? "border-success/30 bg-success/10 text-success" : "border-info/30 bg-info/10 text-info"}`}>{step.paymentStatus === "PAID" ? "To‘langan" : "To‘lanmagan"}</span>}
+
         {step.note && <p className="text-xs text-text-muted italic">{step.note}</p>}
 
         {files.length > 0 && (
