@@ -175,6 +175,15 @@ export default function PatientDetailPage() {
                     {patient.phone_number ? formatPhone(patient.phone_number) : "—"}
                   </span>
                 </div>
+                {patient.country && (
+                  <div className="flex items-start gap-2.5 text-sm text-secondary">
+                    <MapPin className="w-4 h-4 text-text-muted shrink-0 mt-0.5" />
+                    <span>
+                      <span className="text-text-muted">{t("forms.country")}:</span>{" "}
+                      {[patient.country, patient.city].filter(Boolean).join(", ")}
+                    </span>
+                  </div>
+                )}
                 {patient.district?.region?.name && (
                   <div className="flex items-start gap-2.5 text-sm text-secondary">
                     <MapPin className="w-4 h-4 text-text-muted shrink-0 mt-0.5" />

@@ -27,6 +27,8 @@ export interface Patient {
   pinfl?: string | null;
   blood_type: BloodType | null;
   district?: District | null;
+  country?: string | null;
+  city?: string | null;
   createdAt?: string;
 }
 
@@ -107,6 +109,8 @@ export type NewPatientPayload = {
   document_number?: string | null;
   pinfl?: string | null;
   districtId?: string | null;
+  country?: string | null;
+  city?: string | null;
 };
 
 export interface DailyNote {
@@ -143,6 +147,8 @@ export interface MedicalCard003 extends MedicalCard003Summary {
     blood_type: string | null;
     pinfl: string | null;
     address: string | null;
+    country?: string | null;
+    city?: string | null;
     district: { name: string; region: { name: string } | null } | null;
   };
 }

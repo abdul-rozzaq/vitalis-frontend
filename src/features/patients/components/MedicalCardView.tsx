@@ -49,7 +49,7 @@ export function MedicalCardView({ card }: MedicalCardViewProps) {
   const t = useTranslations();
   const patient = card.patient;
   const fullName = `${patient.last_name} ${patient.first_name}`;
-  const location = [patient.district?.region?.name, patient.district?.name].filter(Boolean).join(", ");
+  const location = [patient.country, patient.city, patient.district?.region?.name, patient.district?.name].filter(Boolean).join(", ");
   const dailyNotes = Array.isArray(card.dailyNotes) ? card.dailyNotes : [];
 
   return (

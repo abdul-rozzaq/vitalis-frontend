@@ -31,6 +31,8 @@ type PatientFormValues = {
   document_number?: string | null;
   pinfl?: string | null;
   districtId?: string | null;
+  country?: string | null;
+  city?: string | null;
 };
 
 interface PatientFormProps {
@@ -43,8 +45,21 @@ interface PatientFormProps {
   isPending?: boolean;
 }
 
+const EMPTY_UZ_PHONE = "+998 (  )    -  -  ";
+
+// Backenddagi PATIENT_PHONE_REGEX bilan bir xil: +998 va 9 raqam yoki boshqa davlat raqami (E.164)
+const PHONE_REGEX = /^\+(998\d{9}|(?!998)[1-9]\d{6,14})$/;
+
+const cleanPhone = (phone?: string | null) => (phone ?? "").replace(/[\s()_-]/g, "");
+
 export function PatientForm({ initialData, onSubmit, onCancel, isPending }: PatientFormProps) {
   const t = useTranslations();
+
+  const [isForeignPhone, setIsForeignPhone] = useState(() => {
+    const phone = initialData?.phone_number ?? "";
+    return phone.startsWith("+") && !phone.startsWith("+998");
+  });
+  const [isForeignLocation, setIsForeignLocation] = useState(!!initialData?.country);
 
   const [selectedRegionId, setSelectedRegionId] = useState<string>(
     initialData?.district?.regionId ?? ""
@@ -62,7 +77,9 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
     phone_number: z
       .string()
       .min(1, t("forms.phoneRequired"))
-      .regex(/^\+998 \(\d{2}\) \d{3}-\d{2}-\d{2}$/, t("forms.phoneInvalidUzbekistan")),
+      .refine((val) => PHONE_REGEX.test(cleanPhone(val)), {
+        message: isForeignPhone ? t("forms.phoneInvalidForeign") : t("forms.phoneInvalidUzbekistan"),
+      }),
     gender: z.enum(["male", "female"]),
     birth_date: z
       .string()
@@ -96,19 +113,24 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
       .optional()
       .or(z.literal("")),
     districtId: z.string().uuid().nullable().optional().or(z.literal("")),
+    country: isForeignLocation
+      ? z.string({ message: t("forms.countryRequired") }).trim().min(2, t("forms.countryRequired")).max(64)
+      : z.string().nullable().optional(),
+    city: z.string().trim().max(128).nullable().optional(),
   });
 
   const {
     register,
     handleSubmit,
     setValue,
+    clearErrors,
     control,
     watch,
     formState: { errors },
   } = useForm<PatientFormValues>({
     resolver: zodResolver(patientSchema) as any,
     defaultValues: {
-      phone_number: "+998 (  )    -  -  ",
+      phone_number: EMPTY_UZ_PHONE,
       ...initialData,
     },
   });
@@ -164,7 +186,7 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
   }, [initialData?.source, setValue]);
 
   const handleFormSubmit = (data: PatientFormValues) => {
-    const cleanedPhone = (data.phone_number ?? "").replace(/\s|\(|\)|-|_/g, "");
+    const cleanedPhone = cleanPhone(data.phone_number);
     const isPhoneEmpty = !cleanedPhone || cleanedPhone === "+998";
     const { sourceName, ...rest } = data;
     onSubmit({
@@ -176,7 +198,9 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
       document_series: data.document_series || null,
       document_number: data.document_number || null,
       pinfl: data.pinfl || null,
-      districtId: data.districtId || null,
+      districtId: isForeignLocation ? null : data.districtId || null,
+      country: isForeignLocation ? data.country || null : null,
+      city: isForeignLocation ? data.city || null : null,
     });
   };
 
@@ -188,6 +212,23 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
 
   const errMsg = (msg?: string) =>
     msg ? <p className="text-xs text-red-500 font-medium mt-1">{msg}</p> : null;
+
+  const originToggle = (isForeign: boolean, onChange: (foreign: boolean) => void) => (
+    <div className="inline-flex rounded-md border border-border p-0.5">
+      {[false, true].map((foreign) => (
+        <button
+          key={String(foreign)}
+          type="button"
+          aria-pressed={isForeign === foreign}
+          onClick={() => isForeign !== foreign && onChange(foreign)}
+          className={`px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${isForeign === foreign ? "bg-primary-50 text-primary" : "text-text-muted hover:text-text"
+            }`}
+        >
+          {foreign ? t("forms.otherCountry") : t("forms.uzbekistan")}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-5">
@@ -227,24 +268,40 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
           {t("forms.phone")}
           <span className="text-red-500">*</span>
         </label>
+        {originToggle(isForeignPhone, (foreign) => {
+          setIsForeignPhone(foreign);
+          setValue("phone_number", foreign ? "+" : EMPTY_UZ_PHONE);
+          clearErrors("phone_number");
+        })}
         <Controller
           control={control}
           name="phone_number"
-          render={({ field: { onChange, name, value } }) => (
-            <PatternFormat
-              format="+998 (##) ###-##-##"
-              allowEmptyFormatting
-              mask="_"
-              value={value}
-              name={name}
-              onValueChange={(values) => {
-                onChange(values.formattedValue);
-              }}
-              type="tel"
-              placeholder="+998 (99) 999-99-99"
-              className={cls(!!errors.phone_number)}
-            />
-          )}
+          render={({ field: { onChange, name, value } }) =>
+            isForeignPhone ? (
+              <input
+                type="tel"
+                name={name}
+                value={value ?? "+"}
+                onChange={(e) => onChange("+" + e.target.value.replace(/\D/g, "").slice(0, 15))}
+                placeholder="+7 701 123 45 67"
+                className={cls(!!errors.phone_number)}
+              />
+            ) : (
+              <PatternFormat
+                format="+998 (##) ###-##-##"
+                allowEmptyFormatting
+                mask="_"
+                value={value}
+                name={name}
+                onValueChange={(values) => {
+                  onChange(values.formattedValue);
+                }}
+                type="tel"
+                placeholder="+998 (99) 999-99-99"
+                className={cls(!!errors.phone_number)}
+              />
+            )
+          }
         />
         {errMsg(errors.phone_number?.message as string)}
       </div>
@@ -306,50 +363,86 @@ export function PatientForm({ initialData, onSubmit, onCancel, isPending }: Pati
         {errMsg(errors.birth_date?.message)}
       </div>
 
-      {/* Viloyat va Tuman */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium text-text flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-primary-500" />
-            {t("forms.region")}
-            <span className="text-xs text-secondary font-normal">(optional)</span>
-          </label>
-          <select
-            value={selectedRegionId}
-            onChange={(e) => {
-              setSelectedRegionId(e.target.value);
-              setValue("districtId", null);
-            }}
-            className={cls(false)}
-          >
-            <option value="">{t("forms.selectRegion")}</option>
-            {regions.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Hudud: O'zbekiston (viloyat/tuman) yoki boshqa davlat */}
+      <div className="space-y-3">
+        {originToggle(isForeignLocation, setIsForeignLocation)}
+        {isForeignLocation ? (
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-text flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary-500" />
+                {t("forms.country")}
+                <span className="text-red-500">*</span>
+              </label>
+              <input
+                {...register("country")}
+                maxLength={64}
+                placeholder={t("forms.countryPlaceholder")}
+                className={cls(!!errors.country)}
+              />
+              {errMsg(errors.country?.message)}
+            </div>
 
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium text-text flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-primary-500" />
-            {t("forms.district")}
-            <span className="text-xs text-secondary font-normal">(optional)</span>
-          </label>
-          <select
-            {...register("districtId")}
-            disabled={!selectedRegionId}
-            className={cls(false, "disabled:opacity-50 disabled:cursor-not-allowed")}
-          >
-            <option value="">{t("forms.selectDistrict")}</option>
-            {districts.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-text flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary-500" />
+                {t("forms.foreignCity")}
+                <span className="text-xs text-secondary font-normal">(optional)</span>
+              </label>
+              <input
+                {...register("city")}
+                maxLength={128}
+                placeholder={t("forms.foreignCityPlaceholder")}
+                className={cls(!!errors.city)}
+              />
+            </div>
+          </div>
+        ) : (
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-text flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-primary-500" />
+              {t("forms.region")}
+              <span className="text-xs text-secondary font-normal">(optional)</span>
+            </label>
+            <select
+              value={selectedRegionId}
+              onChange={(e) => {
+                setSelectedRegionId(e.target.value);
+                setValue("districtId", null);
+              }}
+              className={cls(false)}
+            >
+              <option value="">{t("forms.selectRegion")}</option>
+              {regions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-text flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-primary-500" />
+              {t("forms.district")}
+              <span className="text-xs text-secondary font-normal">(optional)</span>
+            </label>
+            <select
+              {...register("districtId")}
+              disabled={!selectedRegionId}
+              className={cls(false, "disabled:opacity-50 disabled:cursor-not-allowed")}
+            >
+              <option value="">{t("forms.selectDistrict")}</option>
+              {districts.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+        )}
       </div>
 
       {/* Manzil — optional */}

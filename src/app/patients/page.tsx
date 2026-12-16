@@ -65,7 +65,7 @@ export default function PatientsPage() {
       p.id,
       `${p.first_name} ${p.last_name}`,
       p.gender ?? "",
-      p.district?.name ?? "",
+      p.district?.name ?? p.country ?? "",
       p.birth_date ? new Date(p.birth_date).toLocaleDateString() : "",
       p.createdAt ? `${new Date(p.createdAt).toLocaleDateString()} ${new Date(p.createdAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}` : "",
       p.phone_number ?? "",
@@ -111,11 +111,11 @@ export default function PatientsPage() {
       },
       {
         id: "district",
-        accessorFn: (row: Patient) => row.district?.name,
+        accessorFn: (row: Patient) => row.district?.name ?? row.country,
         header: t("patients.colDistrict") || "Tuman",
         cell: ({ row }) => (
           <span className="text-text-muted text-sm">
-            {row.original.district?.name || t("common.na")}
+            {row.original.district?.name || row.original.country || t("common.na")}
           </span>
         ),
       },
