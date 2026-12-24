@@ -4,6 +4,7 @@ import { PageContent, PageHeader } from "@/components/layouts/PageLayout";
 import { EnterpriseDataTable } from "@/components/ui/enterprise-data-table";
 import { formatCurrency, formatDateShort } from "@/shared/lib/formatters";
 import { api } from "@/shared/lib/api";
+import { useAuth } from "@/shared/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { BookOpen } from "lucide-react";
@@ -19,13 +20,15 @@ interface JournalRow {
   openedAt: string;
   closedAt: string | null;
   patient: { id: string; first_name: string; last_name: string; phone_number: string | null };
-  invoice: { id: string; status: string; totalAmount: string; paidCash: string; paidBonus: string; billedAmount: string; unbilledAmount: string } | null;
+  invoice: { id: string; status: string; totalAmount: string; paidCash: string; paidBonus: string; billedAmount: string; unbilledAmount: string; myTotal?: string } | null;
 }
 
 type StatusFilter = "ACTIVE" | "COMPLETED" | "ALL";
 
 export default function JournalsPage() {
   const t = useTranslations();
+  const { user } = useAuth();
+  const isDoctor = typeof user?.role === "string" && user.role.toUpperCase() === "DOCTOR";
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ACTIVE");
 
   const { data: journals = [], isLoading } = useQuery<JournalRow[]>({
@@ -68,27 +71,32 @@ export default function JournalsPage() {
         accessorFn: (row) => row.openedAt,
         cell: ({ row }) => <span className="text-sm text-text-muted">{formatDateShort(row.original.openedAt)}</span>,
       },
-      {
-        id: "total",
-        header: t("journals.colTotal"),
-        accessorFn: (row) => Number(row.invoice?.totalAmount ?? 0),
-        cell: ({ getValue }) => <span className="text-sm font-mono text-text">{formatCurrency(getValue<number>())} UZS</span>,
-      },
-      {
-        id: "paid",
-        header: t("journals.colPaid"),
-        accessorFn: (row) => Number(row.invoice?.paidCash ?? 0) + Number(row.invoice?.paidBonus ?? 0),
-        cell: ({ getValue }) => <span className="text-sm font-mono text-success">{formatCurrency(getValue<number>())} UZS</span>,
-      },
-      {
-        id: "remaining",
-        header: t("journals.colRemaining"),
-        accessorFn: (row) => Number(row.invoice?.totalAmount ?? 0) - (Number(row.invoice?.paidCash ?? 0) + Number(row.invoice?.paidBonus ?? 0)),
-        cell: ({ getValue }) => {
-          const val = getValue<number>();
-          return <span className={`text-sm font-mono font-semibold ${val > 0 ? "text-warning" : "text-text-muted"}`}>{formatCurrency(Math.max(val, 0))} UZS</span>;
-        },
-      },
+      ...(isDoctor
+        ? []
+        : ([
+            {
+              id: "total",
+              header: t("journals.colTotal"),
+              accessorFn: (row) => Number(row.invoice?.totalAmount ?? 0),
+              cell: ({ getValue }) => <span className="text-sm font-mono text-text">{formatCurrency(getValue<number>())} UZS</span>,
+            },
+            {
+              id: "paid",
+              header: t("journals.colPaid"),
+              accessorFn: (row) => Number(row.invoice?.paidCash ?? 0) + Number(row.invoice?.paidBonus ?? 0),
+              cell: ({ getValue }) => <span className="text-sm font-mono text-success">{formatCurrency(getValue<number>())} UZS</span>,
+            },
+            {
+              id: "remaining",
+              header: t("journals.colRemaining"),
+              accessorFn: (row) =>
+                Number(row.invoice?.totalAmount ?? 0) - (Number(row.invoice?.paidCash ?? 0) + Number(row.invoice?.paidBonus ?? 0)),
+              cell: ({ getValue }) => {
+                const val = getValue<number>();
+                return <span className={`text-sm font-mono font-semibold ${val > 0 ? "text-warning" : "text-text-muted"}`}>{formatCurrency(Math.max(val, 0))} UZS</span>;
+              },
+            },
+          ] satisfies ColumnDef<JournalRow>[])),
       {
         accessorKey: "status",
         header: t("journals.colStatus"),
@@ -104,7 +112,7 @@ export default function JournalsPage() {
         },
       },
     ],
-    [t],
+    [t, isDoctor],
   );
 
   return (
@@ -115,9 +123,13 @@ export default function JournalsPage() {
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
             {[
               { label: t("nav.journals"), value: String(journals.length), money: false },
-              { label: t("journal.totalServices"), value: formatCurrency(journals.reduce((sum, row) => sum + Number(row.invoice?.totalAmount ?? 0), 0)), money: true },
-              { label: t("journal.paid"), value: formatCurrency(journals.reduce((sum, row) => sum + Number(row.invoice?.paidCash ?? 0) + Number(row.invoice?.paidBonus ?? 0), 0)), money: true },
-              { label: t("journal.unpaid"), value: formatCurrency(journals.reduce((sum, row) => sum + Math.max(0, Number(row.invoice?.totalAmount ?? 0) - Number(row.invoice?.paidCash ?? 0) - Number(row.invoice?.paidBonus ?? 0)), 0)), money: true },
+              ...(isDoctor
+                ? [{ label: t("journal.myTotal"), value: formatCurrency(journals.reduce((sum, row) => sum + Number(row.invoice?.myTotal ?? 0), 0)), money: true }]
+                : [
+                    { label: t("journal.totalServices"), value: formatCurrency(journals.reduce((sum, row) => sum + Number(row.invoice?.totalAmount ?? 0), 0)), money: true },
+                    { label: t("journal.paid"), value: formatCurrency(journals.reduce((sum, row) => sum + Number(row.invoice?.paidCash ?? 0) + Number(row.invoice?.paidBonus ?? 0), 0)), money: true },
+                    { label: t("journal.unpaid"), value: formatCurrency(journals.reduce((sum, row) => sum + Math.max(0, Number(row.invoice?.totalAmount ?? 0) - Number(row.invoice?.paidCash ?? 0) - Number(row.invoice?.paidBonus ?? 0)), 0)), money: true },
+                  ]),
             ].map(metric => <div key={metric.label} className="rounded-xl border border-border bg-surface p-5"><p className="text-xs text-text-muted mb-2">{metric.label}</p><p className="text-xl font-semibold text-text tabular-nums">{isLoading ? "…" : metric.value}</p>{metric.money && <p className="text-[10px] text-text-muted mt-1">UZS</p>}</div>)}
           </div>
           <div className="flex items-center gap-1 bg-surface border border-border rounded-lg p-1 w-fit">
