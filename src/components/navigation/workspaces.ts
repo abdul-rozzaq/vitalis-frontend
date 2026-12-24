@@ -168,7 +168,7 @@ export const WORKSPACES: Workspace[] = [
       {
         labelKey: "nav.journals",
         href: "/journals",
-        roles: ["ADMIN", "KASSIR", "HISOBCHI", "DIREKTOR"],
+        roles: ["ADMIN", "KASSIR", "HISOBCHI", "DIREKTOR", "DOCTOR"],
         exact: true,
       },
       {
