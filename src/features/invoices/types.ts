@@ -26,6 +26,7 @@ export interface InvoiceItem {
   paidAmount?: string;
   journalItemId?: string | null;
   canCancel?: boolean;
+  createdBy?: { id: string; first_name: string; last_name: string } | null;
 }
 export interface InvoicePayment {
   id: string;
