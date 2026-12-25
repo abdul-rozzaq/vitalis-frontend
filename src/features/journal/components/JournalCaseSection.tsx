@@ -75,7 +75,7 @@ export function JournalCaseSection({ record, defaultOpen = false, onAddEntry, on
               </Can>
             )}
             {!hideMoney && <button onClick={handlePrint} disabled={isPrinting || !invoice.items.length} className="inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-text-muted hover:bg-surface-hover disabled:opacity-40"><Printer className="w-4 h-4" />{isPrinting ? "…" : t("journal.print")}</button>}
-            {patientCase.status === "ACTIVE" && onDischarge && <Can roles={["ADMIN", "DOCTOR"]}><button onClick={onDischarge} className="sm:ml-auto inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-danger hover:bg-danger-50"><LogOut className="w-4 h-4" />{t("cases.discharge")}</button></Can>}
+            {patientCase.status === "ACTIVE" && onDischarge && <Can roles={["ADMIN", "KASSIR"]}><button onClick={onDischarge} className="sm:ml-auto inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-danger hover:bg-danger-50"><LogOut className="w-4 h-4" />{t("cases.discharge")}</button></Can>}
           </div>
           <div className="border-b border-border pb-3 text-sm font-medium text-accent">
             {t("journal.services")} <span className="ml-1.5 rounded bg-surface-secondary px-1.5 py-0.5 text-xs">{invoice.items.length}</span>
