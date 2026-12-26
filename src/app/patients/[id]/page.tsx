@@ -283,7 +283,7 @@ export default function PatientDetailPage() {
             {/* Action buttons */}
             <div className="bg-surface border border-border rounded-xl p-4 space-y-2">
               <p className="text-xs font-semibold text-text-muted uppercase tracking-wider mb-1">{t("common.actions")}</p>
-              <Can roles={["ADMIN", "KASSIR", "DOCTOR"]}>
+              <Can roles={["ADMIN", "KASSIR", "DOCTOR", "LABARANT"]}>
                 <button
                   onClick={() => setSheetMode("checkin")}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-colors cursor-pointer shadow-sm shadow-primary/20"
@@ -412,7 +412,7 @@ export default function PatientDetailPage() {
                 </button>}
               </div>
               {activeTab === "timeline" && (
-                <Can roles={["ADMIN", "KASSIR", "DOCTOR"]}>
+                <Can roles={["ADMIN", "KASSIR", "DOCTOR", "LABARANT"]}>
                   <button
                     onClick={() => setSheetMode("checkin")}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 bg-primary-50 hover:bg-primary-100 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer"

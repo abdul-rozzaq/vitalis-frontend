@@ -177,12 +177,12 @@ export default function LabAssignmentsPage() {
         header: () => <div className="text-right">{t("common.actions")}</div>,
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
-            <Can roles={["ADMIN"]}>
+            <Can roles={["ADMIN", "LABARANT"]}>
               <button onClick={() => openEdit(row.original)} className="p-1 rounded-md hover:bg-surface-hover text-secondary transition-colors cursor-pointer" title={t("common.edit")}>
                 <Edit className="w-4 h-4" />
               </button>
             </Can>
-            <Can roles={["ADMIN"]}>
+            <Can roles={["ADMIN", "LABARANT"]}>
               <button
                 onClick={() => {
                   if (confirm(t("assignments.confirmDelete"))) {
@@ -207,7 +207,7 @@ export default function LabAssignmentsPage() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Can roles={["ADMIN"]}>
+        <Can roles={["ADMIN", "LABARANT"]}>
           <button
             onClick={openCreate}
             className="bg-primary hover:bg-primary-700 text-white px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm shadow-primary-600/20"
