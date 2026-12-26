@@ -46,7 +46,7 @@ export const WORKSPACES: Workspace[] = [
     id: "patients",
     labelKey: "nav.ws-patients",
     icon: Users,
-    create: { labelKey: "nav.new-patient", href: "/patients/new", roles: ["ADMIN", "KASSIR", "DIREKTOR"] },
+    create: { labelKey: "nav.new-patient", href: "/patients/new", roles: ["ADMIN", "KASSIR", "DIREKTOR", "LABARANT"] },
     items: [
       {
         labelKey: "nav.patients",
@@ -202,7 +202,7 @@ export const WORKSPACES: Workspace[] = [
       {
         labelKey: "nav.assignments",
         href: "/assignments",
-        roles: ["ADMIN", "DIREKTOR"],
+        roles: ["ADMIN", "DIREKTOR", "LABARANT"],
       },
     ],
   },
