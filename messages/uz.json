@@ -569,6 +569,8 @@
     "tabDiagnosticsAssignments": "Diagnostika tayinlovlari",
     "tabOperationTypes": "Operatsiya turlari",
     "colLaboratory": "Laboratoriya",
+    "selectAllLaboratories": "Hammasini tanlash",
+    "clearSelection": "Tanlovni tozalash",
     "newLabAssignment": "Yangi tayinlov",
     "editLabAssignment": "Tayinlovni tahrirlash",
     "addRoom": "Xona qo'shish",

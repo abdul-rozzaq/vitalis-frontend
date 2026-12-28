@@ -35,7 +35,7 @@ export default function LabAssignmentsPage() {
   });
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [userId, setUserId] = useState("");
-  const [laboratoryId, setLaboratoryId] = useState("");
+  const [laboratoryIds, setLaboratoryIds] = useState<string[]>([]);
   const [isActive, setIsActive] = useState(true);
 
   const { data: assignmentsRaw, isLoading } = useQuery({
@@ -61,7 +61,7 @@ export default function LabAssignmentsPage() {
   const laboratories = asArray<LaboratoryOption>(laboratoriesRaw);
 
   const { mutateAsync: createAssignment, isPending: isCreating } = useMutation({
-    mutationFn: () => api.post("/laboratory-assignments", { userId, laboratoryId, isActive }),
+    mutationFn: () => api.post("/laboratory-assignments", { userId, laboratoryIds, isActive }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lab-assignments"] });
       queryClient.invalidateQueries({ queryKey: ["laboratories"] });
@@ -89,14 +89,14 @@ export default function LabAssignmentsPage() {
 
   const openCreate = () => {
     setUserId("");
-    setLaboratoryId("");
+    setLaboratoryIds([]);
     setIsActive(true);
     setSheet({ open: true, editing: null });
   };
 
   const openEdit = (a: LaboratoryAssignment) => {
     setUserId(a.userId);
-    setLaboratoryId(a.laboratoryId);
+    setLaboratoryIds([a.laboratoryId]);
     setIsActive(a.isActive);
     setSheet({ open: true, editing: a });
   };
@@ -104,7 +104,7 @@ export default function LabAssignmentsPage() {
   const closeSheet = () => {
     setSheet({ open: false, editing: null });
     setUserId("");
-    setLaboratoryId("");
+    setLaboratoryIds([]);
     setIsActive(true);
   };
 
@@ -235,20 +235,35 @@ export default function LabAssignmentsPage() {
             <Combobox options={userOptions} value={userId} onChange={(val) => setUserId(val)} disabled={!!sheet.editing} placeholder={t("forms.select")} searchPlaceholder={t("common.search")} className="w-full" />
           </div>
 
-          {/* Laboratory select — disabled when editing */}
+          {/* Laboratory select — multi-select on create, single (disabled) on edit */}
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-text">{t("assignments.colLaboratory")}</label>
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium text-text">{t("assignments.colLaboratory")}</label>
+              {!sheet.editing && (
+                <button
+                  type="button"
+                  onClick={() => setLaboratoryIds(laboratoryIds.length === laboratories.length ? [] : laboratories.map((l) => l.id))}
+                  className="text-xs font-medium text-primary hover:text-primary/80 cursor-pointer"
+                >
+                  {laboratoryIds.length === laboratories.length ? t("assignments.clearSelection") : t("assignments.selectAllLaboratories")}
+                </button>
+              )}
+            </div>
 
-            <Combobox
-              options={labOptions}
-              value={laboratoryId}
-              onChange={(val) => setLaboratoryId(val)}
-              disabled={!!sheet.editing}
-              placeholder={t("forms.select")}
-              searchPlaceholder={t("common.search")}
-              className="w-full"
-              error={false}
-            />
+            {sheet.editing ? (
+              <Combobox options={labOptions} value={laboratoryIds[0] ?? ""} onChange={() => {}} disabled placeholder={t("forms.select")} searchPlaceholder={t("common.search")} className="w-full" />
+            ) : (
+              <Combobox
+                multiple
+                options={labOptions}
+                value={laboratoryIds}
+                onChange={(vals) => setLaboratoryIds(vals)}
+                placeholder={t("forms.select")}
+                searchPlaceholder={t("common.search")}
+                className="w-full"
+                error={false}
+              />
+            )}
           </div>
           {/* isActive toggle */}
           <div className="flex items-center gap-3">
@@ -270,7 +285,7 @@ export default function LabAssignmentsPage() {
             </button>
             <button
               type="button"
-              disabled={(!sheet.editing && (!userId || !laboratoryId)) || isSaving}
+              disabled={(!sheet.editing && (!userId || laboratoryIds.length === 0)) || isSaving}
               onClick={() => (sheet.editing ? void updateAssignment() : void createAssignment())}
               className="flex-1 bg-primary hover:bg-primary/90 disabled:opacity-60 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors shadow-sm cursor-pointer"
             >

@@ -569,6 +569,8 @@
     "tabDiagnosticsAssignments": "Диагностические приемы",
     "tabOperationTypes": "Виды операций",
     "colLaboratory": "Лаборатория",
+    "selectAllLaboratories": "Выбрать все",
+    "clearSelection": "Снять выбор",
     "newLabAssignment": "Новое назначение",
     "editLabAssignment": "Изменить встречу",
     "addRoom": "Добавить комнату",
