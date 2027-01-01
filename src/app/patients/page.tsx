@@ -11,7 +11,7 @@ import { api } from "@/shared/lib/api";
 import { exportToExcel } from "@/shared/lib/export-excel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
-import { Download, Edit, Loader2, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Download, Edit, Filter, Loader2, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -22,6 +22,8 @@ export default function PatientsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [selectedPatients, setSelectedPatients] = useState<Patient[]>([]);
   const [filters, setFilters] = useState(EMPTY_PATIENT_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   const { data: sources = [] } = useQuery<PatientSource[]>({
     queryKey: ["patient-sources"],
@@ -192,6 +194,25 @@ export default function PatientsPage() {
         subtitle={t("patients.description")}
         actions={
           <div className="flex gap-2">
+            <button
+              type="button"
+              aria-expanded={filterOpen}
+              onClick={() => setFilterOpen((v) => !v)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors cursor-pointer ${
+                activeFilterCount > 0
+                  ? "bg-primary-50 border-primary-200 text-primary"
+                  : "border-border text-text-muted hover:text-text hover:bg-surface-hover"
+              }`}
+            >
+              <Filter className="w-4 h-4" />
+              {t("common.filter")}
+              {activeFilterCount > 0 && (
+                <span className="ml-0.5 bg-primary text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              )}
+              <ChevronDown className={`w-3 h-3 transition-transform ${filterOpen ? "rotate-180" : ""}`} />
+            </button>
             <button onClick={handleExport} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-sm font-medium">
               <Download className="w-4 h-4" />
               <span>Export</span>
@@ -222,6 +243,7 @@ export default function PatientsPage() {
               filters={filters}
               onChange={setFilters}
               count={filteredPatients.length}
+              open={filterOpen}
             />
             <EnterpriseDataTable columns={columns} data={filteredPatients} onRowSelect={setSelectedPatients} pageSize={20} searchKey="name" searchPlaceholder={t("common.filterPlaceholder")} />
           </>
