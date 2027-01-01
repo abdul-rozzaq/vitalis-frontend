@@ -1,6 +1,6 @@
 import { ArrowRightCircle, CheckCircle2, ClipboardCheck, Clock, FlaskConical, LogOut, Scissors, Stethoscope, XCircle } from "lucide-react";
 import { toAssignmentOptions } from "@/shared/lib/helpers";
-import type { AssignmentSource, CaseStepStatus, CaseStepType } from "./types";
+import type { AssignmentSource, CaseStepStatus, CaseStepType, Patient } from "./types";
 
 export const PAYMENT_STATUS_STYLES = {
   PAID: {
@@ -91,3 +91,57 @@ export const LAB_ITEM_STATUS_COLOR: Record<string, string> = {
   DELIVERED: "bg-success text-white border-transparent",
   CANCELLED: "bg-danger-50 text-danger border-danger-100",
 };
+
+export interface PatientFilterValues {
+  sourceId: string;
+  /** Tuman id'si yoki chet ellik bemorlar uchun "country:<davlat>" */
+  location: string;
+  gender: string;
+  dateFrom: string;
+  dateTo: string;
+}
+
+export const EMPTY_PATIENT_FILTERS: PatientFilterValues = {
+  sourceId: "",
+  location: "",
+  gender: "",
+  dateFrom: "",
+  dateTo: "",
+};
+
+const clinicDayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tashkent" });
+
+/** Klinika (Toshkent) kalendar kuni, "YYYY-MM-DD" */
+export const clinicDay = (date: Date = new Date()) => clinicDayFormat.format(date);
+
+/** "YYYY-MM-DD" kunga kun qo'shadi/ayiradi */
+export function shiftDay(day: string, days: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Faqat boshlanish sanasi tanlansa — aynan o'sha bir kun; teskari oraliq almashtiriladi */
+export function resolveDateRange(dateFrom: string, dateTo: string): { from: string; to: string } {
+  if (dateFrom && !dateTo) return { from: dateFrom, to: dateFrom };
+  if (dateFrom && dateTo && dateFrom > dateTo) return { from: dateTo, to: dateFrom };
+  return { from: dateFrom, to: dateTo };
+}
+
+export const patientLocationKey = (p: Patient) =>
+  p.district?.id ?? (p.country ? `country:${p.country}` : "");
+
+export function filterPatients(patients: Patient[], f: PatientFilterValues): Patient[] {
+  const { from, to } = resolveDateRange(f.dateFrom, f.dateTo);
+  return patients.filter((p) => {
+    if (f.sourceId && p.source?.id !== f.sourceId) return false;
+    if (f.location && patientLocationKey(p) !== f.location) return false;
+    if (f.gender && p.gender?.toLowerCase() !== f.gender) return false;
+    if (from || to) {
+      if (!p.createdAt) return false;
+      const day = clinicDay(new Date(p.createdAt));
+      if ((from && day < from) || (to && day > to)) return false;
+    }
+    return true;
+  });
+}
