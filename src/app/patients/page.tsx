@@ -2,10 +2,11 @@
 
 import { PageContent, PageHeader } from "@/components/layouts/PageLayout";
 import { Can } from "@/components/ui/can";
-import { Combobox } from "@/components/ui/combobox";
 import { EnterpriseDataTable } from "@/components/ui/enterprise-data-table";
 import formatPhone from "@/components/ui/format-phone";
+import { PatientFilters } from "@/features/patients/components/PatientFilters";
 import { Patient, PatientSource } from "@/features/patients/types";
+import { EMPTY_PATIENT_FILTERS, filterPatients } from "@/features/patients/utils";
 import { api } from "@/shared/lib/api";
 import { exportToExcel } from "@/shared/lib/export-excel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,7 +21,7 @@ export default function PatientsPage() {
   const queryClient = useQueryClient();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [selectedPatients, setSelectedPatients] = useState<Patient[]>([]);
-  const [sourceFilter, setSourceFilter] = useState<string>("");
+  const [filters, setFilters] = useState(EMPTY_PATIENT_FILTERS);
 
   const { data: sources = [] } = useQuery<PatientSource[]>({
     queryKey: ["patient-sources"],
@@ -28,19 +29,16 @@ export default function PatientsPage() {
     refetchOnWindowFocus: false,
   });
 
-  const sourceOptions = useMemo(
-    () => sources.map((s) => ({ value: s.id, label: s.name })),
-    [sources],
-  );
-
-  const { data: patientsData = [], isLoading: isLoadingPatients } = useQuery({
-    queryKey: ["patients", sourceFilter],
-    queryFn: () =>
-      api
-        .get("/patients", { params: sourceFilter ? { sourceId: sourceFilter } : undefined })
-        .then((res) => res.data),
+  const { data: patientsData, isLoading: isLoadingPatients } = useQuery<Patient[]>({
+    queryKey: ["patients", "list"],
+    queryFn: () => api.get("/patients").then((res) => res.data),
     refetchOnWindowFocus: false,
   });
+
+  const filteredPatients = useMemo(
+    () => filterPatients(patientsData ?? [], filters),
+    [patientsData, filters],
+  );
 
   const { mutateAsync: deletePatient, isPending: isDeleting } = useMutation({
     mutationFn: (id: string) => api.delete(`/patients/${id}`),
@@ -61,7 +59,7 @@ export default function PatientsPage() {
       t("patients.colPhone"),
       t("patients.colSource"),
     ];
-    const rows = patientsData.map((p: Patient) => [
+    const rows = filteredPatients.map((p) => [
       p.id,
       `${p.first_name} ${p.last_name}`,
       p.gender ?? "",
@@ -194,14 +192,6 @@ export default function PatientsPage() {
         subtitle={t("patients.description")}
         actions={
           <div className="flex gap-2">
-            <Combobox
-              options={sourceOptions}
-              value={sourceFilter}
-              onChange={setSourceFilter}
-              placeholder={t("patients.filterAllSources")}
-              searchPlaceholder={t("patients.searchSource")}
-              className="w-52"
-            />
             <button onClick={handleExport} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-text-muted hover:text-text hover:bg-surface-hover transition-colors text-sm font-medium">
               <Download className="w-4 h-4" />
               <span>Export</span>
@@ -225,7 +215,16 @@ export default function PatientsPage() {
             <Loader2 className="w-8 h-8 text-text-muted animate-spin" />
           </div>
         ) : (
-          <EnterpriseDataTable columns={columns} data={patientsData} onRowSelect={setSelectedPatients} pageSize={20} searchKey="name" searchPlaceholder={t("common.filterPlaceholder")} />
+          <>
+            <PatientFilters
+              patients={patientsData ?? []}
+              sources={sources}
+              filters={filters}
+              onChange={setFilters}
+              count={filteredPatients.length}
+            />
+            <EnterpriseDataTable columns={columns} data={filteredPatients} onRowSelect={setSelectedPatients} pageSize={20} searchKey="name" searchPlaceholder={t("common.filterPlaceholder")} />
+          </>
         )}
       </PageContent>
     </div>
